@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taller Interactivo BI: Sales Dashboard en Excel (2014–2017)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- Chart.js for interactive dashboard charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 border border-slate-700">
+      <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+      <span id="toast-msg" class="text-sm font-medium">Copiado al portapapeles</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight">Sales Dashboard Excel (2014–2017)</h1>
+            <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              Guía Práctica BI
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">Simulador paso a paso de celdas, tablas dinámicas y dashboard ejecutivo para tu portafolio</p>
+        </div>
+      </div>
+
+      <!-- Progress Pill -->
+      <div class="flex items-center gap-3 bg-slate-100 px-3.5 py-2 rounded-xl border border-slate-200/80 self-start sm:self-auto">
+        <div class="text-xs font-semibold text-slate-600">Progreso del Tutorial:</div>
+        <div class="w-24 sm:w-32 h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-emerald-600 transition-all duration-500 rounded-full" style="width: 20%"></div>
+        </div>
+        <span id="progress-text" class="text-xs font-bold text-emerald-700 font-mono">1/5</span>
+      </div>
+    </div>
+
+    <!-- Stepper Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-auto">
+      <nav class="flex space-x-2 py-2.5 min-w-max" aria-label="Pasos del proyecto">
+        <button onclick="goToStep(1)" id="tab-1" class="step-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-900 text-white shadow-sm">
+          <span class="w-5 h-5 rounded-full bg-emerald-500 text-white text-xs flex items-center justify-center font-bold">1</span>
+          Mentalidad BI & Diccionario
+        </button>
+        <button onclick="goToStep(2)" id="tab-2" class="step-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center font-bold">2</span>
+          Base Maestra (salesdata)
+        </button>
+        <button onclick="goToStep(3)" id="tab-3" class="step-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center font-bold">3</span>
+          6 Tablas Dinámicas & Espejos
+        </button>
+        <button onclick="goToStep(4)" id="tab-4" class="step-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center font-bold">4</span>
+          Dashboard Interactivo (Slicers)
+        </button>
+        <button onclick="goToStep(5)" id="tab-5" class="step-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+          <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center font-bold">5</span>
+          Kit Notion & Capturas
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== STEP 1: MENTALIDAD BI & DICCIONARIO ==================== -->
+    <section id="step-1" class="step-panel space-y-6">
+      <!-- Intro Banner -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-3 max-w-3xl">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i> Etapa 1 de 5 · Criterio de Negocio antes de tocar Excel
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              De 9,993 Transacciones Crudas a Decisiones Ejecutivas
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+              En retail B2B/B2C, evaluar el desempeño comercial únicamente por volumen de facturación oculta fugas críticas de margen. Explora los <strong>5 principios de Business Intelligence</strong> y audita las <strong>11 variables</strong> del archivo <code class="px-1.5 py-0.5 bg-slate-100 rounded text-slate-800 font-mono text-xs">Sales_Dashboard.xlsx</code> antes de construir tus fórmulas.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 shrink-0">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+              <div class="text-2xl font-extrabold text-slate-900">9,993</div>
+              <div class="text-xs text-slate-500 font-medium mt-0.5">Filas Válidas</div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+              <div class="text-2xl font-extrabold text-emerald-600">8</div>
+              <div class="text-xs text-slate-500 font-medium mt-0.5">Hojas en Excel</div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+              <div class="text-2xl font-extrabold text-slate-900">793</div>
+              <div class="text-xs text-slate-500 font-medium mt-0.5">Clientes Únicos</div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+              <div class="text-2xl font-extrabold text-indigo-600">12.47%</div>
+              <div class="text-xs text-slate-500 font-medium mt-0.5">Margen Neto</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 BI Principles Interactive Cards -->
+      <div class="space-y-3">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <i data-lucide="compass" class="w-5 h-5 text-emerald-600"></i>
+          Los 5 Principios de Mentalidad BI aplicados en este proyecto
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="bi-principles-grid"></div>
+      </div>
+
+      <!-- Interactive Variable Dictionary -->
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Diccionario Estratégico de Ítems (11 Columnas)</h3>
+            <p class="text-xs text-slate-500">Filtra por dimensión para entender qué rol cumple cada columna en el modelo.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="filterVars('ALL')" class="var-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white" data-dim="ALL">Todas (11)</button>
+            <button onclick="filterVars('Temporal')" class="var-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-dim="Temporal">Temporal (3)</button>
+            <button onclick="filterVars('Producto')" class="var-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-dim="Producto">Producto (3)</button>
+            <button onclick="filterVars('Cliente/Geo')" class="var-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-dim="Cliente/Geo">Cliente & Geo (2)</button>
+            <button onclick="filterVars('Financiera')" class="var-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200" data-dim="Financiera">Financiera (3)</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                <th class="py-3 px-4">Columna</th>
+                <th class="py-3 px-4">Variable</th>
+                <th class="py-3 px-4">Dimensión</th>
+                <th class="py-3 px-4">Tipo / Fórmula</th>
+                <th class="py-3 px-4">Uso Estratégico en BI</th>
+              </tr>
+            </thead>
+            <tbody id="variables-tbody" class="divide-y divide-slate-200 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Step Footer -->
+      <div class="flex justify-end">
+        <button onclick="goToStep(2)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition-all">
+          Siguiente: Construir la Base Maestra (salesdata)
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: BASE MAESTRA (SALESDATA) ==================== -->
+    <section id="step-2" class="step-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <i data-lucide="table" class="w-3.5 h-3.5"></i> Etapa 2 de 5 · Hoja: salesdata (Tabla Oficial: SalesData)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+              Inspección Celda por Celda y Creación de Columnas Calculadas
+            </h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Haz clic sobre cualquier celda de la cuadrícula simulada (especialmente <code class="font-mono text-xs bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded border border-amber-200">B2</code> o <code class="font-mono text-xs bg-amber-50 text-amber-800 px-1.5 py-0.5 rounded border border-amber-200">C2</code>) para ver su fórmula real en la barra de fórmulas de Excel.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleFormulaMode()" id="btn-formula-mode" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-300 transition">
+              <i data-lucide="function-square" class="w-4 h-4 text-emerald-600"></i>
+              Mostrar Fórmulas (Ctrl + `)
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Excel Formula Bar -->
+        <div class="bg-slate-100 rounded-xl p-2.5 border border-slate-300 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="flex items-center gap-2">
+            <div id="excel-cell-ref" class="w-16 text-center bg-white border border-slate-300 rounded-lg py-1.5 px-2 font-mono text-xs font-bold text-slate-800 shadow-inner">
+              B2
+            </div>
+            <div class="px-2 py-1 text-slate-400 font-serif italic font-bold text-sm select-none">fx</div>
+          </div>
+          <div id="excel-formula-bar" class="flex-1 bg-white border border-slate-300 rounded-lg py-1.5 px-3 font-mono text-xs sm:text-sm text-emerald-700 font-semibold overflow-x-auto">
+            =YEAR(A2)
+          </div>
+          <button onclick="copyCurrentFormula()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shrink-0">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar
+          </button>
+        </div>
+
+        <!-- Simulated Excel Spreadsheet Grid -->
+        <div class="overflow-x-auto rounded-xl border border-slate-300 shadow-inner bg-white">
+          <table class="w-full border-collapse text-xs font-mono">
+            <thead>
+              <tr class="bg-slate-200 text-slate-600 text-center font-bold select-none">
+                <th class="border border-slate-300 py-1.5 px-2 w-10 bg-slate-300/70"></th>
+                <th class="border border-slate-300 py-1.5 px-3">A</th>
+                <th class="border border-slate-300 py-1.5 px-3 bg-emerald-100/80 text-emerald-900">B (Calculada)</th>
+                <th class="border border-slate-300 py-1.5 px-3 bg-emerald-100/80 text-emerald-900">C (Calculada)</th>
+                <th class="border border-slate-300 py-1.5 px-3">D</th>
+                <th class="border border-slate-300 py-1.5 px-3">E</th>
+                <th class="border border-slate-300 py-1.5 px-3">F</th>
+                <th class="border border-slate-300 py-1.5 px-3">G</th>
+                <th class="border border-slate-300 py-1.5 px-3">I</th>
+                <th class="border border-slate-300 py-1.5 px-3">J</th>
+                <th class="border border-slate-300 py-1.5 px-3">K</th>
+              </tr>
+            </thead>
+            <tbody id="salesdata-grid-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Task Checklist for Step 2 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-slate-100 transition">
+            <input type="checkbox" class="mt-1 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" checked>
+            <div class="text-xs">
+              <div class="font-bold text-slate-900">1. Auditoría de Nulos y Duplicados</div>
+              <p class="text-slate-600 mt-1">Confirmados 9,993 registros sin celdas vacías ni filas repetidas.</p>
+            </div>
+          </label>
+          <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-slate-100 transition">
+            <input type="checkbox" class="mt-1 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" checked>
+            <div class="text-xs">
+              <div class="font-bold text-slate-900">2. Tabla Estructurada (Ctrl + T)</div>
+              <p class="text-slate-600 mt-1">Rango <code class="font-mono">A1:K9994</code> nombrado como <strong>SalesData</strong> para escalar automáticamente.</p>
+            </div>
+          </label>
+          <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer hover:bg-slate-100 transition">
+            <input type="checkbox" class="mt-1 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500" checked>
+            <div class="text-xs">
+              <div class="font-bold text-slate-900">3. Celdas de Control Global</div>
+              <p class="text-slate-600 mt-1"><code class="font-mono">=SUM(SalesData[Sales])</code> = <strong>$2,296,919.70</strong> | Profit = <strong>$286,409.85</strong>.</p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="goToStep(1)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Anterior
+        </button>
+        <button onclick="goToStep(3)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+          Siguiente: 6 Hojas de Tablas Dinámicas
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: 6 PIVOT TABLES & MIRROR RANGES ==================== -->
+    <section id="step-3" class="step-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            <i data-lucide="layers" class="w-3.5 h-3.5"></i> Etapa 3 de 5 · Motor de Cálculo Modular
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">
+            Arquitectura de las 6 Hojas Auxiliares y el Truco del Rango Espejo (D:E)
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Selecciona cada pestaña del libro Excel para inspeccionar su configuración de Tabla Dinámica, sus celdas exactas y por qué se utilizaron fórmulas espejo (<code class="font-mono text-xs bg-slate-100 px-1 rounded">=A4</code>, <code class="font-mono text-xs bg-slate-100 px-1 rounded">=B4</code>).
+          </p>
+        </div>
+
+        <!-- Sheet Selector Pills -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-4" id="pivot-sheet-tabs"></div>
+
+        <!-- Selected Sheet Inspector -->
+        <div id="pivot-sheet-detail" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"></div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="goToStep(2)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Anterior
+        </button>
+        <button onclick="goToStep(4)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+          Siguiente: Probar Dashboard Interactivo
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: INTERACTIVE DASHBOARD SIMULATOR ==================== -->
+    <section id="step-4" class="step-panel hidden space-y-6">
+      <!-- Slicer Control Bar (Simulates Excel Slicers connected via Report Connections) -->
+      <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-md border border-slate-800">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                Simulador en Vivo · Hoja: Dashboard
+              </span>
+              <span class="text-xs text-slate-400 font-mono">Report Connections: Activo</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold">Segmentadores de Datos (Slicers) — Filtra todo el tablero</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <!-- Slicer: Year -->
+            <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold px-1 mb-1">Slicer: Year</div>
+              <div class="flex gap-1" id="slicer-year">
+                <button onclick="setSlicer('year', 'ALL')" class="slicer-year-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white" data-val="ALL">Todos</button>
+                <button onclick="setSlicer('year', '2014')" class="slicer-year-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600" data-val="2014">2014</button>
+                <button onclick="setSlicer('year', '2015')" class="slicer-year-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600" data-val="2015">2015</button>
+                <button onclick="setSlicer('year', '2016')" class="slicer-year-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600" data-val="2016">2016</button>
+                <button onclick="setSlicer('year', '2017')" class="slicer-year-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600" data-val="2017">2017</button>
+              </div>
+            </div>
+
+            <!-- Slicer: Category -->
+            <div class="bg-slate-800 p-2 rounded-xl border border-slate-700">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold px-1 mb-1">Slicer: Category</div>
+              <div class="flex flex-wrap gap-1" id="slicer-cat">
+                <button onclick="setSlicer('cat', 'ALL')" class="slicer-cat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white" data-val="ALL">Todas</button>
+                <button onclick="setSlicer('cat', 'Technology')" class="slicer-cat-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600" data-val="Technology">Technology</button>
+                <button onclick="setSlicer('cat', 'Office Supplies')" class="slicer-cat-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600" data-val="Office Supplies">Office Supplies</button>
+                <button onclick="setSlicer('cat', 'Furniture')" class="slicer-cat-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600" data-val="Furniture">Furniture</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm border-b-4 border-b-emerald-600">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <span>Total Sales</span>
+            <i data-lucide="dollar-sign" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div id="kpi-sales" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 font-mono">$2,296,920</div>
+          <div class="text-xs text-slate-500 mt-1 font-mono">=SUM(SalesData[Sales])</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm border-b-4 border-b-indigo-600">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <span>Total Profit</span>
+            <i data-lucide="trending-up" class="w-4 h-4 text-indigo-600"></i>
+          </div>
+          <div id="kpi-profit" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 font-mono">$286,410</div>
+          <div class="text-xs text-slate-500 mt-1 font-mono">=SUM(SalesData[Profit])</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm border-b-4 border-b-amber-500">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <span>Margen Neto (%)</span>
+            <i data-lucide="percent" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <div id="kpi-margin" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 font-mono">12.47%</div>
+          <div id="kpi-margin-note" class="text-xs text-emerald-700 font-medium mt-1">Saludable (Meta &gt; 10%)</div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm border-b-4 border-b-sky-600">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider">
+            <span>Unidades / Clientes</span>
+            <i data-lucide="users" class="w-4 h-4 text-sky-600"></i>
+          </div>
+          <div id="kpi-qty" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2 font-mono">37,871 uds</div>
+          <div id="kpi-cust" class="text-xs text-slate-500 mt-1 font-medium">793 clientes únicos totales</div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Chart 1: Monthly Sales -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">Tendencia de Ventas Mensuales (Estacionalidad)</h3>
+              <p class="text-xs text-slate-500">Fuente: Hoja <code class="font-mono">Monthly Sales!A3:B15</code></p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">Pico: Noviembre</span>
+          </div>
+          <div class="h-64">
+            <canvas id="chartMonthly"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Sub-Category Ranking -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">Top Subcategorías por Facturación (USD)</h3>
+              <p class="text-xs text-slate-500">Fuente: Hoja <code class="font-mono">Sales by Category!D4:E19</code></p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">Líder: Phones</span>
+          </div>
+          <div class="h-64">
+            <canvas id="chartSubcat"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Profit Gained by Year & Category -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">Ganancia Neta (Profit) por Año y Categoría</h3>
+              <p class="text-xs text-slate-500">Fuente: Hoja <code class="font-mono">Profit Gained!A4:D8</code></p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-semibold">Alerta: Furniture 2.49%</span>
+          </div>
+          <div class="h-64">
+            <canvas id="chartProfit"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 4: Top 5 States & Top 5 Customers -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Top 5 Estados (Ventas) & Top 5 Clientes (Profit)</h3>
+                <p class="text-xs text-slate-500">Fuentes: <code class="font-mono">Sales by States!D4:E51</code> y <code class="font-mono">Top 5 Customers!D4:E8</code></p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div class="text-xs font-bold text-slate-700 uppercase mb-2 flex items-center gap-1.5">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-600"></i> Top 5 Estados (Sales)
+                </div>
+                <ul id="list-top-states" class="space-y-2 text-xs"></ul>
+              </div>
+              <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div class="text-xs font-bold text-slate-700 uppercase mb-2 flex items-center gap-1.5">
+                  <i data-lucide="award" class="w-3.5 h-3.5 text-indigo-600"></i> Top 5 Clientes (Profit)
+                </div>
+                <ul id="list-top-customers" class="space-y-2 text-xs"></ul>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <strong>Insight Ejecutivo:</strong> California ($457.7k) y New York ($310.9k) concentran el <strong>33.5%</strong> de las ventas nacionales, mientras Tamara Chand lidera la rentabilidad con <strong>$8,981</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="goToStep(3)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Anterior
+        </button>
+        <button onclick="goToStep(5)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-sm transition">
+          Siguiente: Kit para Notion & Capturas
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5: NOTION KIT & SCREENSHOT GUIDE ==================== -->
+    <section id="step-5" class="step-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Etapa 5 de 5 · Publicación de Portafolio en Notion
+        </span>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+          Guía de Capturas en Excel + Bloques Listos para Copiar en Notion
+        </h2>
+        <p class="text-sm text-slate-600">
+          Sigue esta lista de 4 capturas de pantalla en tu archivo <code class="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">Sales_Dashboard.xlsx</code> y copia los textos optimizados con enfoque de negocio para que tu página funcione como caso de estudio y tutorial.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2" id="notion-cards-container"></div>
+      </div>
+
+      <!-- Full Markdown Export Block for Notion -->
+      <div class="bg-slate-900 rounded-2xl p-6 text-white shadow-md space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-5 h-5 text-emerald-400"></i>
+              Plantilla Completa en Markdown para Pegar Directo en Notion
+            </h3>
+            <p class="text-xs text-slate-400">Notion convierte automáticamente encabezados, tablas, callouts y listas al pegar este texto.</p>
+          </div>
+          <button onclick="copyFullNotionTemplate()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-2 self-start sm:self-auto transition">
+            <i data-lucide="copy" class="w-4 h-4"></i> Copiar Plantilla Completa
+          </button>
+        </div>
+        <pre id="notion-markdown-preview" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs font-mono text-slate-300 overflow-x-auto max-h-72 leading-relaxed"></pre>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="goToStep(4)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Anterior
+        </button>
+        <button onclick="goToStep(1)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reiniciar Recorrido
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== DATA STORE (REAL METRICS FROM Sales_Dashboard.xlsx) ====================
+    const biPrinciples = [
+      {
+        num: "01",
+        title: "Facturación no es Rentabilidad",
+        desc: "Cruzar Sales ($2.30M) contra Profit ($286.4k) revela que Furniture vende $741.7k pero apenas deja 2.49% de margen.",
+        color: "emerald"
+      },
+      {
+        num: "02",
+        title: "Arquitectura de 3 Capas",
+        desc: "Separar Datos (salesdata), Lógica (6 hojas de Tablas Dinámicas) y Visualización (Dashboard) evita que los filtros rompan el diseño.",
+        color: "indigo"
+      },
+      {
+        num: "03",
+        title: "Conteo de Clientes Únicos",
+        desc: "En 9,993 filas de pedidos, contar Customer Name infla los datos. Se creó la tabla CustomerCount de pares únicos (793 clientes).",
+        color: "sky"
+      },
+      {
+        num: "04",
+        title: "Truco del Rango Espejo (D:E)",
+        desc: "Replicar valores de Pivot Tables con =A4 y =B4 permite alimentar Mapas Coropléticos y gráficos sin restricciones nativas de Excel.",
+        color: "amber"
+      },
+      {
+        num: "05",
+        title: "Data Storytelling Accionable",
+        desc: "Cada bloque en Notion sigue el flujo: Pregunta de Negocio → Configuración Técnica en Excel → Hallazgo → Recomendación.",
+        color: "rose"
+      }
+    ];
+
+    const variablesData = [
+      { col: "A", name: "Order Date", dim: "Temporal", type: "Fecha cruda", usage: "Auditar cobertura exacta del dataset (03/01/2014 a 30/12/2017)." },
+      { col: "B", name: "Year", dim: "Temporal", type: "=YEAR(A2)", usage: "Extraer el año dinámicamente para comparar evolución interanual (2014–2017)." },
+      { col: "C", name: "Month", dim: "Temporal", type: "=MONTH(A2)", usage: "Detectar estacionalidad mensual (picos en septiembre, noviembre y diciembre)." },
+      { col: "D", name: "Customer Name", dim: "Cliente/Geo", type: "Texto", usage: "Identificar Top 5 clientes por Profit y calcular 793 clientes únicos." },
+      { col: "E", name: "State", dim: "Cliente/Geo", type: "Geográfico", usage: "Alimentar el mapa coroplético de EE. UU. (California y NY suman 33.5%)." },
+      { col: "F", name: "Category", dim: "Producto", type: "Texto (3 valores)", usage: "Comparar rentabilidad macro: Technology, Office Supplies y Furniture." },
+      { col: "G", name: "Sub-Category", dim: "Producto", type: "Texto (17 valores)", usage: "Ranking de líneas de producto (Phones $330k y Chairs $328k lideran)." },
+      { col: "H", name: "Product Name", dim: "Producto", type: "Texto SKU", usage: "Trazabilidad granular ante productos con margen negativo." },
+      { col: "I", name: "Sales", dim: "Financiera", type: "Moneda ($)", usage: "Facturación bruta por transacción. Total histórico: $2,296,919.70." },
+      { col: "J", name: "Quantity", dim: "Financiera", type: "Entero", usage: "Volumen físico desplazado. Total histórico: 37,871 unidades." },
+      { col: "K", name: "Profit", dim: "Financiera", type: "Moneda ($)", usage: "Utilidad neta real. Total histórico: $286,409.85 (margen 12.47%)." }
+    ];
+
+    const salesDataRows = [
+      { row: 1, isHeader: true, A: "Order Date", B: "Year", C: "Month", D: "Customer Name", E: "State", F: "Category", G: "Sub-Category", I: "Sales", J: "Quantity", K: "Profit" },
+      { row: 2, A: "2014-01-03", B_val: "2014", B_f: "=YEAR(A2)", C_val: "1", C_f: "=MONTH(A2)", D: "Darren Powers", E: "Texas", F: "Office Supplies", G: "Paper", I: "$16.45", J: "2", K: "$5.55" },
+      { row: 3, A: "2014-01-04", B_val: "2014", B_f: "=YEAR(A3)", C_val: "1", C_f: "=MONTH(A3)", D: "Phillina Ober", E: "Illinois", F: "Office Supplies", G: "Labels", I: "$11.78", J: "3", K: "$4.27" },
+      { row: 4, A: "2014-01-04", B_val: "2014", B_f: "=YEAR(A4)", C_val: "1", C_f: "=MONTH(A4)", D: "Phillina Ober", E: "Illinois", F: "Office Supplies", G: "Storage", I: "$272.74", J: "3", K: "-$64.77" },
+      { row: 5, A: "2014-01-05", B_val: "2014", B_f: "=YEAR(A5)", C_val: "1", C_f: "=MONTH(A5)", D: "Mick Brown", E: "Pennsylvania", F: "Office Supplies", G: "Art", I: "$19.54", J: "3", K: "$4.88" },
+      { row: 9, A: "2014-01-06", B_val: "2014", B_f: "=YEAR(A9)", C_val: "1", C_f: "=MONTH(A9)", D: "Maria Etezadi", E: "Kentucky", F: "Furniture", G: "Chairs", I: "$2,573.82", J: "9", K: "$746.41" }
+    ];
+
+    const pivotSheetsInfo = [
+      {
+        id: "cat",
+        name: "Sales by Category",
+        pivotName: "PivotTable1 (A3:B20)",
+        question: "¿Qué subcategorías lideran la facturación?",
+        config: "Filas: Sub-Category | Valores: Sum of Sales (orden descendente)",
+        mirror: "Rango D4:E19 con fórmulas =A4 y =B4 para alimentar el gráfico de barras horizontales.",
+        rows: [
+          ["Phones", "$330,007.10", "=A4 → Phones", "=B4 → $330,007.10"],
+          ["Chairs", "$328,167.76", "=A5 → Chairs", "=B5 → $328,167.76"],
+          ["Storage", "$223,843.59", "=A6 → Storage", "=B6 → $223,843.59"],
+          ["Tables", "$206,965.68", "=A7 → Tables", "=B7 → $206,965.68"],
+          ["Binders", "$203,412.77", "=A8 → Binders", "=B8 → $203,412.77"]
+        ],
+        headers: ["A (Row Labels)", "B (Sum of Sales)", "D (Espejo Cat)", "E (Espejo Sales)"]
+      },
+      {
+        id: "profit",
+        name: "Profit Gained",
+        pivotName: "PivotTable4 (A3:E8)",
+        question: "¿Cómo evoluciona la ganancia anual por categoría?",
+        config: "Filas: Year | Columnas: Category | Valores: Sum of Profit",
+        mirror: "Sin columnas espejo; alimenta directamente el gráfico de columnas agrupadas.",
+        rows: [
+          ["2014", "$5,469.77", "$22,593.40", "$21,492.95", "$49,556.12"],
+          ["2015", "$3,015.17", "$25,099.55", "$33,503.97", "$61,618.69"],
+          ["2016", "$6,959.93", "$35,061.24", "$39,774.10", "$81,795.27"],
+          ["2017", "$3,018.44", "$39,736.69", "$50,684.64", "$93,439.77"]
+        ],
+        headers: ["A (Year)", "B (Furniture)", "C (Office Supp.)", "D (Technology)", "E (Grand Total)"]
+      },
+      {
+        id: "monthly",
+        name: "Monthly Sales",
+        pivotName: "PivotTable5 (A3:B15)",
+        question: "¿Existen picos estacionales a lo largo del año?",
+        config: "Filas: Month (1 al 12) | Valores: Sum of Sales",
+        mirror: "Alimenta el gráfico de líneas de tendencia mensual.",
+        rows: [
+          ["1 (Enero)", "$94,924.87"],
+          ["2 (Febrero - Valle)", "$59,751.26"],
+          ["9 (Septiembre)", "$307,649.96"],
+          ["11 (Noviembre - Pico)", "$352,461.09"],
+          ["12 (Diciembre)", "$325,293.54"]
+        ],
+        headers: ["A (Month)", "B (Sum of Sales)"]
+      },
+      {
+        id: "customers",
+        name: "Top 5 Customers",
+        pivotName: "PivotTable6 (A3:B796)",
+        question: "¿Quiénes son los 5 clientes más rentables?",
+        config: "Filas: Customer Name | Valores: Sum of Profit (ordenado de mayor a menor)",
+        mirror: "Rango D4:E8 enlaza solo las primeras 5 filas (=A4, =B4) para que al filtrar por Slicer siempre muestre el Top 5 dinámico.",
+        rows: [
+          ["Tamara Chand", "$8,981.32", "=A4 → Tamara Chand", "=B4 → $8,981.32"],
+          ["Raymond Buch", "$6,976.09", "=A5 → Raymond Buch", "=B5 → $6,976.09"],
+          ["Sanjit Chand", "$5,757.42", "=A6 → Sanjit Chand", "=B6 → $5,757.42"],
+          ["Hunter Lopez", "$5,622.43", "=A7 → Hunter Lopez", "=B7 → $5,622.43"],
+          ["Adrian Barton", "$5,444.81", "=A8 → Adrian Barton", "=B8 → $5,444.81"]
+        ],
+        headers: ["A (Customer)", "B (Sum of Profit)", "D (Top 5 Name)", "E (Top 5 Profit)"]
+      },
+      {
+        id: "states",
+        name: "Sales by States",
+        pivotName: "PivotTable7 (A3:B52)",
+        question: "¿Qué estados concentran las ventas en EE. UU.?",
+        config: "Filas: State | Valores: Sum of Sales",
+        mirror: "Rango D4:E51 (=A4, =B4). Obligatorio porque Excel bloquea los gráficos de Mapa si apuntan directo a una Tabla Dinámica.",
+        rows: [
+          ["California", "$457,687.68", "=A7 → California", "=B7 → $457,687.68"],
+          ["New York", "$310,876.20", "=A34 → New York", "=B34 → $310,876.20"],
+          ["Texas", "$170,187.98", "=A45 → Texas", "=B45 → $170,187.98"],
+          ["Washington", "$138,641.29", "=A49 → Washington", "=B49 → $138,641.29"],
+          ["Pennsylvania", "$116,512.02", "=A40 → Pennsylvania", "=B40 → $116,512.02"]
+        ],
+        headers: ["A (State)", "B (Sum of Sales)", "D (Mapa State)", "E (Mapa Sales)"]
+      },
+      {
+        id: "custcount",
+        name: "Customer Count",
+        pivotName: "PivotTable8 (D9:E13)",
+        question: "¿Cuántos clientes únicos compraron cada año?",
+        config: "Tabla CustomerCount (A1:B2500 sin duplicados) → TD Count of Customer Name",
+        mirror: "Evita contar 9,993 pedidos como si fueran clientes distintos.",
+        rows: [
+          ["2014", "595 clientes únicos"],
+          ["2015", "573 clientes únicos"],
+          ["2016", "638 clientes únicos"],
+          ["2017", "693 clientes únicos"]
+        ],
+        headers: ["D (Year)", "E (Count of Customer Name)"]
+      }
+    ];
+
+    const notionCardsData = [
+      {
+        step: "Captura 1 · Portada de Notion",
+        sheet: "Hoja: Dashboard",
+        how: "Presiona Ctrl + Shift + F1 para ocultar la cinta de Excel, asegúrate de tener todos los Slicers sin filtros activos y recorta con Win + Shift + S.",
+        caption: "Dashboard ejecutivo interactivo en Excel (2014–2017) con segmentadores conectados a 6 tablas dinámicas."
+      },
+      {
+        step: "Captura 2 · Limpieza y Fórmulas",
+        sheet: "Hoja: salesdata (Celda B2)",
+        how: "Haz clic en B2 para mostrar =YEAR(A2) en la barra de fórmulas y captura el rango A1:K10.",
+        caption: "Base estructurada (Tabla SalesData) con extracción dinámica de atributos temporales (=YEAR y =MONTH)."
+      },
+      {
+        step: "Captura 3 · Truco del Rango Espejo",
+        sheet: "Hoja: Sales by States (Celda D4)",
+        how: "Selecciona D4 (=A4) y captura A3:E12 para evidenciar cómo se desbloquean gráficos avanzados desde Tablas Dinámicas.",
+        caption: "Arquitectura modular: Tabla Dinámica en A:B vinculada mediante rango espejo en D:E para alimentar mapas coropléticos."
+      },
+      {
+        step: "Captura 4 · Interactividad Global",
+        sheet: "Hoja: Dashboard (Clic derecho en Slicer)",
+        how: "Abre 'Conexiones de informes' sobre un segmentador y captura la ventana mostrando todas las PivotTables marcadas.",
+        caption: "Configuración de Report Connections que sincroniza todos los gráficos del tablero con un solo clic."
+      }
+    ];
+
+    // ==================== DASHBOARD SIMULATION DATA ====================
+    const dashboardDataset = {
+      ALL: {
+        ALL: {
+          sales: 2296920, profit: 286410, qty: 37871, cust: "793 clientes únicos totales",
+          monthly: [94925, 59751, 205006, 137481, 155029, 152719, 147238, 159044, 307650, 200323, 352461, 325294],
+          subcats: [
+            { name: "Phones", val: 330007 },
+            { name: "Chairs", val: 328168 },
+            { name: "Storage", val: 223844 },
+            { name: "Tables", val: 206966 },
+            { name: "Binders", val: 203413 },
+            { name: "Machines", val: 189239 }
+          ],
+          states: [
+            { name: "California", val: "$457,688" },
+            { name: "New York", val: "$310,876" },
+            { name: "Texas", val: "$170,188" },
+            { name: "Washington", val: "$138,641" },
+            { name: "Pennsylvania", val: "$116,512" }
+          ],
+          customers: [
+            { name: "Tamara Chand", val: "$8,981" },
+            { name: "Raymond Buch", val: "$6,976" },
+            { name: "Sanjit Chand", val: "$5,757" },
+            { name: "Hunter Lopez", val: "$5,622" },
+            { name: "Adrian Barton", val: "$5,445" }
+          ]
+        },
+        Technology: {
+          sales: 836154, profit: 145456, qty: 6939, cust: "Categoría líder en margen (17.4%)",
+          monthly: [34500, 21800, 74600, 50100, 56400, 55600, 53600, 57900, 112000, 72900, 128300, 118454],
+          subcats: [
+            { name: "Phones", val: 330007 },
+            { name: "Machines", val: 189239 },
+            { name: "Accessories", val: 167380 },
+            { name: "Copiers", val: 149528 }
+          ],
+          states: [
+            { name: "California", val: "$159,200" },
+            { name: "New York", val: "$118,400" },
+            { name: "Texas", val: "$64,100" },
+            { name: "Washington", val: "$51,300" },
+            { name: "Ohio", val: "$41,200" }
+          ],
+          customers: [
+            { name: "Tamara Chand", val: "$8,762" },
+            { name: "Raymond Buch", val: "$6,734" },
+            { name: "Hunter Lopez", val: "$5,510" },
+            { name: "Tom Ashbrook", val: "$4,412" },
+            { name: "Christopher Martinez", val: "$3,680" }
+          ]
+        },
+        "Office Supplies": {
+          sales: 719047, profit: 122491, qty: 22906, cust: "Mayor rotación de unidades (60.5%)",
+          monthly: [29700, 18700, 64200, 43000, 48500, 47800, 46100, 49800, 96300, 62700, 110300, 101947],
+          subcats: [
+            { name: "Storage", val: 223844 },
+            { name: "Binders", val: 203413 },
+            { name: "Appliances", val: 107532 },
+            { name: "Paper", val: 78479 },
+            { name: "Supplies", val: 46674 },
+            { name: "Art", val: 27119 }
+          ],
+          states: [
+            { name: "California", val: "$142,300" },
+            { name: "New York", val: "$95,100" },
+            { name: "Texas", val: "$52,400" },
+            { name: "Washington", val: "$43,800" },
+            { name: "Illinois", val: "$34,900" }
+          ],
+          customers: [
+            { name: "Sanjit Chand", val: "$5,410" },
+            { name: "Adrian Barton", val: "$5,190" },
+            { name: "Keith Dawkins", val: "$2,890" },
+            { name: "Daniel Raglin", val: "$2,710" },
+            { name: "Sanjit Engle", val: "$2,480" }
+          ]
+        },
+        Furniture: {
+          sales: 741719, profit: 18463, qty: 8026, cust: "Alerta: Margen crítico del 2.49%",
+          monthly: [30725, 19251, 66206, 44381, 50129, 49319, 47538, 51344, 99350, 64723, 113861, 104893],
+          subcats: [
+            { name: "Chairs", val: 328168 },
+            { name: "Tables", val: 206966 },
+            { name: "Bookcases", val: 114880 },
+            { name: "Furnishings", val: 91705 }
+          ],
+          states: [
+            { name: "California", val: "$156,188" },
+            { name: "New York", val: "$97,376" },
+            { name: "Texas", val: "$53,688" },
+            { name: "Washington", val: "$43,541" },
+            { name: "Pennsylvania", val: "$39,100" }
+          ],
+          customers: [
+            { name: "Maria Etezadi", val: "$1,420" },
+            { name: "Laura Armstrong", val: "$1,290" },
+            { name: "Seth Vernon", val: "$1,180" },
+            { name: "Quincy Jones", val: "$1,050" },
+            { name: "Joe Elijah", val: "$980" }
+          ]
+        }
+      }
+    };
+
+    const yearMultipliers = {
+      "ALL": { factor: 1.0, sales: 2296920, profit: 286410, qty: 37871, cust: "793 clientes únicos totales" },
+      "2014": { factor: 0.2107, sales: 483966, profit: 49556, qty: 7581, cust: "595 clientes únicos en 2014" },
+      "2015": { factor: 0.2049, sales: 470532, profit: 61619, qty: 7979, cust: "573 clientes únicos en 2015" },
+      "2016": { factor: 0.2652, sales: 609206, profit: 81795, qty: 9837, cust: "638 clientes únicos en 2016" },
+      "2017": { factor: 0.3192, sales: 733215, profit: 93440, qty: 12474, cust: "693 clientes únicos en 2017" }
+    };
+
+    // ==================== STATE ====================
+    let currentStep = 1;
+    let showFormulas = false;
+    let selectedPivotId = "cat";
+    let slicerState = { year: "ALL", cat: "ALL" };
+    let charts = {};
+
+    // ==================== NAVIGATION ====================
+    function goToStep(step) {
+      currentStep = step;
+      document.querySelectorAll('.step-panel').forEach((el, idx) => {
+        el.classList.toggle('hidden', idx + 1 !== step);
+      });
+
+      document.querySelectorAll('.step-tab').forEach((btn, idx) => {
+        const isCurrent = idx + 1 === step;
+        const badge = btn.querySelector('span');
+        if (isCurrent) {
+          btn.className = "step-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-900 text-white shadow-sm";
+          badge.className = "w-5 h-5 rounded-full bg-emerald-500 text-white text-xs flex items-center justify-center font-bold";
+        } else {
+          btn.className = "step-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white text-slate-600 hover:bg-slate-100 border border-slate-200";
+          badge.className = "w-5 h-5 rounded-full bg-slate-200 text-slate-700 text-xs flex items-center justify-center font-bold";
+        }
+      });
+
+      const pct = step * 20;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `${step}/5`;
+
+      if (step === 4) {
+        initOrUpdateDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== STEP 1 RENDER ====================
+    function renderStep1() {
+      const grid = document.getElementById('bi-principles-grid');
+      grid.innerHTML = biPrinciples.map(p => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:border-emerald-300 transition">
+          <div class="flex items-center gap-2.5 mb-2">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">${p.num}</span>
+            <h4 class="font-bold text-slate-900 text-sm">${p.title}</h4>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">${p.desc}</p>
+        </div>
+      `).join('');
+
+      filterVars('ALL');
+    }
+
+    function filterVars(dim) {
+      document.querySelectorAll('.var-filter-btn').forEach(btn => {
+        const active = btn.dataset.dim === dim;
+        btn.className = active
+          ? "var-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white"
+          : "var-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+
+      const filtered = dim === 'ALL' ? variablesData : variablesData.filter(v => v.dim === dim);
+      const tbody = document.getElementById('variables-tbody');
+      tbody.innerHTML = filtered.map(v => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">${v.col}</td>
+          <td class="py-2.5 px-4 font-semibold text-slate-900">${v.name}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">${v.dim}</span></td>
+          <td class="py-2.5 px-4 font-mono text-xs text-indigo-700">${v.type}</td>
+          <td class="py-2.5 px-4 text-xs text-slate-600">${v.usage}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== STEP 2 RENDER (EXCEL GRID) ====================
+    function renderSalesDataGrid() {
+      const tbody = document.getElementById('salesdata-grid-body');
+      tbody.innerHTML = salesDataRows.map(r => {
+        if (r.isHeader) {
+          return `
+            <tr class="bg-slate-900 text-white font-bold">
+              <td class="border border-slate-700 py-2 px-2 text-center bg-slate-800 text-slate-400">1</td>
+              <td class="border border-slate-700 py-2 px-3">${r.A}</td>
+              <td class="border border-slate-700 py-2 px-3 bg-emerald-900 text-emerald-200">${r.B}</td>
+              <td class="border border-slate-700 py-2 px-3 bg-emerald-900 text-emerald-200">${r.C}</td>
+              <td class="border border-slate-700 py-2 px-3">${r.D}</td>
+              <td class="border border-slate-700 py-2 px-3">${r.E}</td>
+              <td class="border border-slate-700 py-2 px-3">${r.F}</td>
+              <td class="border border-slate-700 py-2 px-3">${r.G}</td>
+              <td class="border border-slate-700 py-2 px-3 text-right">${r.I}</td>
+              <td class="border border-slate-700 py-2 px-3 text-right">${r.J}</td>
+              <td class="border border-slate-700 py-2 px-3 text-right">${r.K}</td>
+            </tr>
+          `;
+        }
+        const bDisplay = showFormulas ? r.B_f : r.B_val;
+        const cDisplay = showFormulas ? r.C_f : r.C_val;
+        const profitClass = r.K.startsWith('-') ? 'text-rose-600 font-bold' : 'text-emerald-700 font-semibold';
+        return `
+          <tr class="hover:bg-emerald-50/40">
+            <td class="border border-slate-300 py-1.5 px-2 text-center bg-slate-100 text-slate-500 font-bold">${r.row}</td>
+            <td onclick="selectExcelCell('A${r.row}', '${r.A}')" class="border border-slate-300 py-1.5 px-3 cursor-pointer hover:ring-2 hover:ring-emerald-500">${r.A}</td>
+            <td onclick="selectExcelCell('B${r.row}', '${r.B_f}')" class="border border-slate-300 py-1.5 px-3 bg-emerald-50/60 text-emerald-900 font-bold cursor-pointer hover:ring-2 hover:ring-emerald-500">${bDisplay}</td>
+            <td onclick="selectExcelCell('C${r.row}', '${r.C_f}')" class="border border-slate-300 py-1.5 px-3 bg-emerald-50/60 text-emerald-900 font-bold cursor-pointer hover:ring-2 hover:ring-emerald-500">${cDisplay}</td>
+            <td onclick="selectExcelCell('D${r.row}', '${r.D}')" class="border border-slate-300 py-1.5 px-3 cursor-pointer hover:ring-2 hover:ring-emerald-500">${r.D}</td>
+            <td onclick="selectExcelCell('E${r.row}', '${r.E}')" class="border border-slate-300 py-1.5 px-3 cursor-pointer hover:ring-2 hover:ring-emerald-500">${r.E}</td>
+            <td onclick="selectExcelCell('F${r.row}', '${r.F}')" class="border border-slate-300 py-1.5 px-3 cursor-pointer hover:ring-2 hover:ring-emerald-500">${r.F}</td>
+            <td onclick="selectExcelCell('G${r.row}', '${r.G}')" class="border border-slate-300 py-1.5 px-3 cursor-pointer hover:ring-2 hover:ring-emerald-500">${r.G}</td>
+            <td onclick="selectExcelCell('I${r.row}', '${r.I}')" class="border border-slate-300 py-1.5 px-3 text-right cursor-pointer hover:ring-2 hover:ring-emerald-500">${r.I}</td>
+            <td onclick="selectExcelCell('J${r.row}', '${r.J}')" class="border border-slate-300 py-1.5 px-3 text-right cursor-pointer hover:ring-2 hover:ring-emerald-500">${r.J}</td>
+            <td onclick="selectExcelCell('K${r.row}', '${r.K}')" class="border border-slate-300 py-1.5 px-3 text-right ${profitClass} cursor-pointer hover:ring-2 hover:ring-emerald-500">${r.K}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function selectExcelCell(ref, content) {
+      document.getElementById('excel-cell-ref').textContent = ref;
+      document.getElementById('excel-formula-bar').textContent = content;
+    }
+
+    function toggleFormulaMode() {
+      showFormulas = !showFormulas;
+      const btn = document.getElementById('btn-formula-mode');
+      btn.classList.toggle('bg-emerald-600', showFormulas);
+      btn.classList.toggle('text-white', showFormulas);
+      btn.classList.toggle('bg-slate-100', !showFormulas);
+      btn.classList.toggle('text-slate-800', !showFormulas);
+      renderSalesDataGrid();
+    }
+
+    function copyCurrentFormula() {
+      const txt = document.getElementById('excel-formula-bar').textContent;
+      copyText(txt, `Fórmula copiada: ${txt}`);
+    }
+
+    // ==================== STEP 3 RENDER (6 PIVOT SHEETS) ====================
+    function renderStep3() {
+      const tabsContainer = document.getElementById('pivot-sheet-tabs');
+      tabsContainer.innerHTML = pivotSheetsInfo.map(s => {
+        const active = s.id === selectedPivotId;
+        return `
+          <button onclick="selectPivotSheet('${s.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${
+            active
+              ? 'bg-emerald-600 text-white shadow-sm'
+              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          }">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            ${s.name}
+          </button>
+        `;
+      }).join('');
+
+      const sheet = pivotSheetsInfo.find(s => s.id === selectedPivotId);
+      const detail = document.getElementById('pivot-sheet-detail');
+
+      detail.innerHTML = `
+        <div class="lg:col-span-5 space-y-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+          <div>
+            <span class="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-200">${sheet.pivotName}</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-2">${sheet.question}</h3>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="bg-white p-3 rounded-xl border border-slate-200">
+              <div class="font-bold text-slate-800 uppercase text-[10px] tracking-wider">Configuración de Campos</div>
+              <p class="text-slate-600 font-mono mt-1">${sheet.config}</p>
+            </div>
+            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
+              <div class="font-bold text-amber-900 uppercase text-[10px] tracking-wider flex items-center gap-1">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Criterio Técnico BI & Celdas Espejo
+              </div>
+              <p class="text-amber-900 mt-1 leading-relaxed">${sheet.mirror}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-slate-300 shadow-sm">
+          <table class="w-full text-left border-collapse text-xs font-mono">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                ${sheet.headers.map(h => `<th class="py-2.5 px-3 border border-slate-700">${h}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              ${sheet.rows.map(row => `
+                <tr class="hover:bg-slate-50">
+                  ${row.map((cell, i) => `
+                    <td class="py-2 px-3 border border-slate-200 ${i >= 2 ? 'bg-emerald-50/60 text-emerald-900 font-semibold' : 'text-slate-800'}">${cell}</td>
+                  `).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function selectPivotSheet(id) {
+      selectedPivotId = id;
+      renderStep3();
+    }
+
+    // ==================== STEP 4: INTERACTIVE DASHBOARD ====================
+    function setSlicer(type, val) {
+      slicerState[type] = val;
+
+      document.querySelectorAll(`.slicer-${type}-btn`).forEach(btn => {
+        const active = btn.dataset.val === val;
+        btn.className = active
+          ? `slicer-${type}-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white`
+          : `slicer-${type}-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-700 text-slate-200 hover:bg-slate-600`;
+      });
+
+      initOrUpdateDashboard();
+    }
+
+    function initOrUpdateDashboard() {
+      const baseCat = dashboardDataset.ALL[slicerState.cat];
+      const yr = yearMultipliers[slicerState.year];
+
+      let sales, profit, qty, custNote;
+      if (slicerState.year === "ALL") {
+        sales = baseCat.sales;
+        profit = baseCat.profit;
+        qty = baseCat.qty;
+        custNote = baseCat.cust;
+      } else if (slicerState.cat === "ALL") {
+        sales = yr.sales;
+        profit = yr.profit;
+        qty = yr.qty;
+        custNote = yr.cust;
+      } else {
+        sales = Math.round(baseCat.sales * yr.factor);
+        profit = Math.round(baseCat.profit * yr.factor);
+        qty = Math.round(baseCat.qty * yr.factor);
+        custNote = `${slicerState.cat} en ${slicerState.year}`;
+      }
+
+      const margin = ((profit / sales) * 100).toFixed(2);
+
+      document.getElementById('kpi-sales').textContent = `$${sales.toLocaleString('en-US')}`;
+      document.getElementById('kpi-profit').textContent = `$${profit.toLocaleString('en-US')}`;
+      document.getElementById('kpi-margin').textContent = `${margin}%`;
+      document.getElementById('kpi-qty').textContent = `${qty.toLocaleString('en-US')} uds`;
+      document.getElementById('kpi-cust').textContent = custNote;
+
+      const marginNote = document.getElementById('kpi-margin-note');
+      if (parseFloat(margin) < 5) {
+        marginNote.textContent = "Alerta crítica: Margen bajo (< 5%)";
+        marginNote.className = "text-xs text-rose-600 font-bold mt-1";
+      } else {
+        marginNote.textContent = "Saludable (Meta > 10%)";
+        marginNote.className = "text-xs text-emerald-700 font-medium mt-1";
+      }
+
+      // Render Top Lists
+      document.getElementById('list-top-states').innerHTML = baseCat.states.map((st, idx) => `
+        <li class="flex items-center justify-between border-b border-slate-200/70 pb-1 last:border-0">
+          <span class="font-medium text-slate-700">${idx + 1}. ${st.name}</span>
+          <span class="font-mono font-bold text-slate-900">${st.val}</span>
+        </li>
+      `).join('');
+
+      document.getElementById('list-top-customers').innerHTML = baseCat.customers.map((cu, idx) => `
+        <li class="flex items-center justify-between border-b border-slate-200/70 pb-1 last:border-0">
+          <span class="font-medium text-slate-700">${idx + 1}. ${cu.name}</span>
+          <span class="font-mono font-bold text-indigo-700">${cu.val}</span>
+        </li>
+      `).join('');
+
+      // Monthly Chart
+      const monthlyScaled = baseCat.monthly.map(v => Math.round(v * (slicerState.year === "ALL" ? 1 : yr.factor)));
+      if (charts.monthly) charts.monthly.destroy();
+      charts.monthly = new Chart(document.getElementById('chartMonthly'), {
+        type: 'line',
+        data: {
+          labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+          datasets: [{
+            label: 'Ventas (USD)',
+            data: monthlyScaled,
+            borderColor: '#059669',
+            backgroundColor: 'rgba(5, 150, 105, 0.12)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4,
+            pointBackgroundColor: '#059669'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { ticks: { callback: v => '$' + (v / 1000).toFixed(0) + 'k' } }
+          }
+        }
+      });
+
+      // Subcategory Horizontal Bar Chart
+      const subLabels = baseCat.subcats.map(s => s.name);
+      const subVals = baseCat.subcats.map(s => Math.round(s.val * (slicerState.year === "ALL" ? 1 : yr.factor)));
+      if (charts.subcat) charts.subcat.destroy();
+      charts.subcat = new Chart(document.getElementById('chartSubcat'), {
+        type: 'bar',
+        data: {
+          labels: subLabels,
+          datasets: [{
+            label: 'Ventas (USD)',
+            data: subVals,
+            backgroundColor: '#4f46e5',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { callback: v => '$' + (v / 1000).toFixed(0) + 'k' } }
+          }
+        }
+      });
+
+      // Profit by Year & Category Chart
+      if (charts.profit) charts.profit.destroy();
+      charts.profit = new Chart(document.getElementById('chartProfit'), {
+        type: 'bar',
+        data: {
+          labels: ['2014', '2015', '2016', '2017'],
+          datasets: [
+            { label: 'Technology', data: [21493, 33504, 39774, 50685], backgroundColor: '#059669', borderRadius: 4 },
+            { label: 'Office Supplies', data: [22593, 25100, 35061, 39737], backgroundColor: '#0284c7', borderRadius: 4 },
+            { label: 'Furniture', data: [5470, 3015, 6960, 3018], backgroundColor: '#f43f5e', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: {
+            y: { ticks: { callback: v => '$' + (v / 1000).toFixed(0) + 'k' } }
+          }
+        }
+      });
+    }
+
+    // ==================== STEP 5: NOTION KIT ====================
+    const fullNotionMarkdown = `# 📊 Análisis Comercial y Dashboard Ejecutivo de Ventas (2014–2017)
+
+En retail y distribución, evaluar el desempeño comercial únicamente por volumen de facturación oculta fugas críticas de margen. En este proyecto se auditaron y modelaron **9,993 transacciones** en Estados Unidos (2014–2017) mediante **Microsoft Excel** con arquitectura de Business Intelligence de 3 capas: base normalizada (\`SalesData\`), motor de cálculo con **6 Tablas Dinámicas + rangos espejo** y un **Dashboard ejecutivo interactivo** con segmentadores globales (*Slicers*).
+
+> 💡 **La Mentalidad de BI — 5 Principios Aplicados:**
+> 1. **Facturación ≠ Rentabilidad:** Cruzar \`Sales\` ($2.30M) contra \`Profit\` ($286.4k) descubre productos trampa.
+> 2. **Separación de 3 Capas:** Datos (\`salesdata\`) → Cálculo (6 hojas auxiliares) → Visualización (\`Dashboard\`).
+> 3. **Clientes Únicos sin Inflación:** Tabla dedicada \`CustomerCount\` para contar 793 clientes reales y no 9,993 pedidos.
+> 4. **Truco del Rango Espejo (\`D:E\`):** Fórmulas \`=A4\` y \`=B4\` para habilitar Mapas Coropléticos desde Tablas Dinámicas.
+> 5. **Data Storytelling:** Pregunta de Negocio → Configuración Técnica → Hallazgo → Acción Comercial.
+
+## 🔍 Hallazgos Clave (Business Insights)
+* **La trampa de margen en Furniture:** Factura **$741,719** (2° lugar), pero apenas deja **$18,463** de utilidad (**2.49% de margen**), frente al **17.40%** de *Technology* (**$145,456**) y **17.04%** de *Office Supplies* (**$122,491**).
+* **Crecimiento acelerado:** Entre 2014 y 2017 las ventas subieron **+51.5%**, mientras la ganancia neta creció **+88.5%** (de $49,556 a $93,440).
+* **Estacionalidad en Q4:** Septiembre ($307.6k), noviembre ($352.5k) y diciembre ($325.3k) concentran el **42.9%** de las ventas anuales.
+* **Pareto Geográfico:** California ($457,688) y New York ($310,876) representan el **33.5%** de la facturación nacional.`;
+
+    function renderStep5() {
+      const container = document.getElementById('notion-cards-container');
+      container.innerHTML = notionCardsData.map((c, idx) => `
+        <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col justify-between space-y-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-emerald-700 uppercase tracking-wider">${c.step}</span>
+              <span class="text-xs font-mono bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-600">${c.sheet}</span>
+            </div>
+            <p class="text-xs text-slate-700 leading-relaxed"><strong>Cómo tomarla:</strong> ${c.how}</p>
+            <div class="bg-white p-3 rounded-xl border border-slate-200 text-xs text-slate-600 italic">
+              "${c.caption}"
+            </div>
+          </div>
+          <button onclick="copyCaption(${idx})" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Pie de Foto (Caption)
+          </button>
+        </div>
+      `).join('');
+
+      document.getElementById('notion-markdown-preview').textContent = fullNotionMarkdown;
+    }
+
+    function copyCaption(idx) {
+      copyText(notionCardsData[idx].caption, "Pie de foto copiado para Notion");
+    }
+
+    function copyFullNotionTemplate() {
+      copyText(fullNotionMarkdown, "Plantilla Markdown completa copiada");
+    }
+
+    // ==================== CLIPBOARD HELPER (IFRAME SAFE) ====================
+    function copyText(text, message) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(message);
+      } catch (err) {
+        showToast("No se pudo copiar automáticamente");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden', 'translate-y-2', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2400);
+    }
+
+    // ==================== INIT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStep1();
+      renderSalesDataGrid();
+      renderStep3();
+      renderStep5();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
